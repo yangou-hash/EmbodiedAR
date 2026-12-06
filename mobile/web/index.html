@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#efeee7">
+  <title>EmbodiedAR · AR 抓取工作台</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="workbench.css">
+  <script defer src="vendor/cv.js"></script>
+  <script defer src="vendor/aruco.js"></script>
+  <script defer src="vendor/apriltag_36h11.js"></script>
+  <script defer src="vendor/jsfeat-min.js"></script>
+  <script type="module" src="workbench.js"></script>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><h1>Embodied<span>AR</span></h1><p>桌面扫描与抓取工作台</p></div>
+    </div>
+    <button id="prefs-open" class="icon-button" aria-label="连接设置">⚙</button>
+  </header>
+  <div class="workbench">
+    <section class="viewport surface" id="surface" aria-label="AR 视频">
+      <video id="live" autoplay playsinline muted hidden></video>
+      <canvas id="mesh-layer" aria-hidden="true"></canvas>
+      <canvas id="reticle-layer" aria-label="桌面交互画面"></canvas>
+      <div class="scope-bar"><span class="tag" id="tracking">等待相机</span><span class="scope-frame" id="stream-meter">AR VIDEO</span></div>
+      <div class="scan-hint-slot" id="scan-hint-slot"></div>
+      <div id="start-panel" class="camera-prompt">
+        <strong>定位桌面或地面</strong>
+        <p id="camera-guide">打开相机，选取一块水平实景。</p>
+        <button id="start-live">打开相机</button>
+      </div>
+      <div class="view-tools">
+        <button id="camera-mode" class="tag" aria-pressed="true">无卡定位</button>
+        <button id="marker-mode" class="tag" aria-pressed="false">定位图</button>
+        <button id="preview-mode" class="tag" aria-pressed="false">3D 预览</button>
+      </div>
+    </section>
+    <section class="control" id="settings-sheet" aria-label="操作与设置">
+      <button id="sheet-handle" type="button" aria-expanded="false" aria-controls="sheet-scroll">
+        <span class="sheet-grip" aria-hidden="true"></span><strong>操作与设置</strong><span id="sheet-summary">等待相机</span>
+      </button>
+      <nav class="quick-tools" id="quick-tools" aria-label="常用操作">
+        <button id="quick-plane" class="secondary" type="button">打开相机</button>
+        <button id="quick-scan" class="secondary" type="button" disabled>扫描物体</button>
+        <button id="quick-action" class="primary" type="button" disabled>执行抓放</button>
+      </nav>
+      <div id="sheet-scroll" class="sheet-scroll">
+      <div class="status-row">
+        <span><i class="dot" id="connection-dot"></i><b id="connection">连接仿真</b></span>
+        <button id="sim-open" class="text-button" disabled>仿真视频 ↗</button>
+      </div>
+      <nav class="tools-v1" aria-label="工作台操作">
+        <button id="calibrate">定位平面</button>
+        <button id="scan">扫描物体</button>
+        <button id="robot">编辑底座</button>
+      </nav>
+      <section id="plane-controls" class="edit-box" hidden>
+        <label for="camera-height">镜头离平面的垂直高度（cm，可选）</label>
+        <input id="camera-height" type="number" min="12" max="300" step=".5" placeholder="留空时由几何模型估算尺度">
+      </section>
+      <section id="scan-controls" class="edit-box" hidden>
+        <label for="scan-mode">模型生成</label>
+        <select id="scan-mode">
+          <option value="live">视频自动提取</option>
+          <option value="few" selected>少视角精扫</option>
+        </select>
+        <div class="fields">
+          <label>宽度上限 cm<input id="scan-width" type="number" min="4.5" max="26" value="20" step="any"></label>
+          <label>高度上限 cm<input id="scan-height" type="number" min="2.6" max="26" value="20" step="any"></label>
+        </div>
+        <div id="coverage" class="coverage" aria-label="12 个扫描方向"></div>
+        <button id="rebuild" type="button" class="secondary" disabled>重建模型</button>
+      </section>
+      <section id="robot-controls" class="edit-box" hidden>
+        <label for="robot-yaw">朝向 <output id="yaw-value">0°</output></label>
+        <input id="robot-yaw" type="range" min="-65" max="65" step="1" value="0">
+        <output id="base-coords" class="mono"></output>
+        <button id="robot-save" class="secondary">应用底座</button>
+      </section>
+      <div class="model-strip">
+        <div><span class="readout-label">场景物体</span><strong id="model-label">等待扫描或导入</strong></div>
+        <button id="load-model" class="text-button">导入 GLB ↗</button>
+      </div>
+      <div id="pending-model-tools" class="workflow" hidden>
+        <button id="extract-mode">机械臂提取</button>
+        <button id="place-mode">指定仿真入场点</button>
+      </div>
+      <section id="motion-tools" class="edit-box" hidden aria-label="抓取轨迹">
+        <div class="motion-actions">
+          <button id="motion-draw" type="button">手绘路径</button>
+          <button id="motion-warp" type="button">拖动曲线</button>
+          <button id="motion-pose" type="button">夹爪位姿</button>
+          <button id="motion-reset" type="button" class="text-button">恢复默认</button>
+        </div>
+        <label id="flight-settings">编辑高度 <output id="flight-value">22 cm</output>
+          <input id="flight-height" type="range" min="10" max="39" value="22" step="1">
+        </label>
+        <div id="grasp-settings" class="fields" hidden>
+          <label>夹爪朝向 <output id="grasp-yaw-value"></output>
+            <input id="grasp-yaw" type="range" min="-90" max="90" value="0" step="1">
+          </label>
+          <label>接触高度 <output id="grasp-height-value"></output>
+            <input id="grasp-height" type="range" min="25" max="78" value="53" step="1">
+          </label>
+        </div>
+      </section>
+      <div class="readouts">
+        <div><span class="readout-label">目标 U / V <small>m</small></span><strong id="target-coord" class="mono">— / —</strong></div>
+        <div><span class="readout-label">仿真阶段</span><strong id="phase-v1" class="mono">IDLE</strong></div>
+      </div>
+      <progress id="progress-v1" max="100" value="0" hidden></progress>
+      <div id="hint-slot"><p id="hint" class="message" role="status">选择相机中的桌面或地面，建立工作坐标系。</p></div>
+      <div class="actions">
+        <button id="reset-v1" class="secondary">重置仿真</button>
+        <button id="apply-action" class="primary" disabled>执行抓放 ↗</button>
+      </div>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="prefs">
+  <form id="prefs-form">
+    <div class="section-head"><h2>连接与标定</h2><button id="prefs-close" class="text-button" type="button">关闭</button></div>
+    <label for="server-v1">服务地址</label>
+    <input id="server-v1" type="url" required>
+    <label for="tag-width">定位图黑框宽度（cm）</label>
+    <input id="tag-width" type="number" min="5" max="30" step=".1" required>
+    <button class="primary">保存</button>
+  </form>
+</dialog>
+<dialog id="import-dialog">
+  <form id="import-form">
+    <div class="section-head"><h2>导入物体网格</h2><button id="import-close" class="text-button" type="button">关闭</button></div>
+    <label for="glb-file">GLB 文件（最大 8 MB）</label>
+    <input id="glb-file" type="file" accept=".glb,model/gltf-binary" required>
+    <label for="model-size">实测最长边（cm，可选）</label>
+    <input id="model-size" type="number" min="1.8" max="22" step=".1" placeholder="留空时使用 GLB 的米制尺寸">
+    <button class="primary">选择模型落点</button>
+  </form>
+</dialog>
+<dialog id="sim-dialog">
+  <div class="section-head"><h2>Franka 仿真视频</h2><button id="sim-close" class="text-button">关闭</button></div>
+  <img id="sim-image" alt="Franka 实时仿真画面">
+  <p id="sim-status" class="mono"></p>
+</dialog>
+</body>
+</html>

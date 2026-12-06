@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EmbodiedAR 定位图 · 12 cm</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #182b2c; }
+    body { margin: 0; display: grid; justify-items: center; text-align: center; }
+    main { padding: 20px 12px; }
+    h1 { font-size: 22px; margin: 0; }
+    p { font-size: 14px; max-width: 32em; }
+    .tag { display: block; width: min(15cm, 91vw); margin: 10px auto; image-rendering: pixelated; }
+    .axis { font-weight: 700; font-size: 14px; margin: 3px; }
+    @media print {
+      @page { margin: 16mm; }
+      .tag { width: 15cm; height: 15cm; }
+      .screen-only { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>EmbodiedAR 桌面定位图</h1>
+  <p class="screen-only">可直接扫描此屏幕。先测量黑框宽度，再在 APK 设置中填入厘米数。</p>
+  <p class="axis">↑ +V 向前</p>
+  <img src="marker.png" class="tag" alt="EmbodiedAR 定位图，12 厘米黑框，中心为工作台原点">
+  <p class="axis">+U 向右 →</p>
+  <p>按实际大小打印时黑框宽 12 cm。定位后，在相机画面里点选真实桌面。</p>
+</main>
+</body>
+</html>

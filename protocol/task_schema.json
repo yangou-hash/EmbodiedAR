@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EmbodiedAR task v1",
+  "type": "object",
+  "required": ["schema_version", "task_id", "task_type", "object_id", "target"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "task_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"},
+    "task_type": {"enum": ["pick_place", "pick_move"]},
+    "object_id": {"const": "scan_object"},
+    "target": {
+      "type": "object",
+      "required": ["frame_id", "position_xy_m"],
+      "properties": {
+        "frame_id": {"const": "table"},
+        "position_xy_m": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [{"type": "number"}, {"type": "number"}]
+        }
+      }
+    }
+  }
+}

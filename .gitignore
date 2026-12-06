@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+*.apk
+*.idsig
+*.jks
+.ruff_cache/

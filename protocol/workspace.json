@@ -1,0 +1,11 @@
+{
+  "mobile_api_base": "http://10.134.95.36:18859",
+  "frame_id": "table",
+  "v1_target_bounds_m": [[-1.17, 1.17], [-0.70, 1.62]],
+  "panda_workspace": {"inner_radius_m": 0.20, "outer_radius_m": 0.855, "half_angle_deg": 150},
+  "tray_uv_m": [0.235, -0.075],
+  "marker_size_m": 0.12,
+  "sim_origin_m": [0.52, 0, 0.75],
+  "sim_basis": [[0, -1, 0], [1, 0, 0], [0, 0, 1]],
+  "success_tolerance_m": 0.025
+}

@@ -1,0 +1,21 @@
+--- a/hy3dgen/shapegen/__init__.py
++++ b/hy3dgen/shapegen/__init__.py
+@@ -13,5 +13,4 @@
+ # by Tencent in accordance with TENCENT HUNYUAN COMMUNITY LICENSE AGREEMENT.
+ 
+ from .pipelines import Hunyuan3DDiTPipeline, Hunyuan3DDiTFlowMatchingPipeline
+-from .postprocessors import FaceReducer, FloaterRemover, DegenerateFaceRemover, MeshSimplifier
+ from .preprocessors import ImageProcessorV2, IMAGE_PROCESSORS, DEFAULT_IMAGEPROCESSOR
+--- a/hy3dgen/shapegen/models/autoencoders/volume_decoders.py
++++ b/hy3dgen/shapegen/models/autoencoders/volume_decoders.py
+@@ -260,8 +260,8 @@
+             nidx = torch.where(next_index > 0)
+ 
+             next_points = torch.stack(nidx, dim=1)
+-            next_points = (next_points * torch.tensor(resolution, dtype=next_points.dtype, device=device) +
+-                           torch.tensor(bbox_min, dtype=next_points.dtype, device=device))
++            next_points = (next_points * torch.tensor(resolution, dtype=torch.float32, device=device) +
++                           torch.tensor(bbox_min, dtype=torch.float32, device=device))
+             batch_logits = []
+             for start in tqdm(range(0, next_points.shape[0], num_chunks),
+                               desc=f"Hierarchical Volume Decoding [r{octree_depth_now + 1}]"):

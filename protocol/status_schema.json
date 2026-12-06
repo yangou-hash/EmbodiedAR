@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EmbodiedAR task status",
+  "type": "object",
+  "required": ["task_id", "task_type", "status", "phase", "progress", "backend", "message"],
+  "properties": {
+    "task_id": {"type": "string"},
+    "task_type": {"enum": ["pick_place", "pick_move", "reset", "import_mesh", "extract_mesh", "move_robot", "home_arm"]},
+    "status": {"enum": ["RECEIVED", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"]},
+    "phase": {"type": "string"},
+    "progress": {"type": "integer", "minimum": 0, "maximum": 100},
+    "backend": {"const": "isaac"},
+    "message": {"type": "string"},
+    "robot_state": {"type": ["object", "null"]},
+    "objects": {"type": "object"},
+    "result": {"type": "object"}
+  }
+}
